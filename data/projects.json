@@ -35,18 +35,36 @@
   },
   {
     "id": "scribe",
-    "title": "scribe",
-    "info": "A private notes app that never leaves your browser",
-    "description": "A privacy-friendly notes app that stores everything in the browser.",
+    "title": "Scribe",
+    "info": "A private notes, to-do, and focus app with optional handwritten PDF import",
+    "description": "A quiet, local-first notes and to-do web app and PWA with Markdown support, reminders, focus timers, and Sarvam Doc AI PDF digitization.",
     "details": [
-      "Scribe is a lightweight notes app written in plain HTML, CSS and JavaScript.",
-      "Notes are created, edited and deleted entirely in the browser and persisted with local storage, so nothing ever leaves the device."
+      "Rebuilt Scribe in plain HTML, CSS, and JavaScript as a zero-build PWA featuring a rich Markdown-style editor, `/` insert menu, tags, search, pinning, linked tasks, undo/redo, calendar view, and 30-day recovery with JSON backup.",
+      "Added a focus mode timer with local history, browser notifications, `.ics` calendar export, light/dark themes, and a Node.js server proxy (`/api/digitise`) using Sarvam Doc AI to convert handwritten PDFs (up to 25 MB) into Markdown.",
+      "Keeps notes, tasks, and preferences stored locally in the browser while keeping the Sarvam API key private on the server."
     ],
     "link": "https://scribe.savionnadar.com/",
-    "image": "visuals/scribe.png",
-    "alt": "Scribe notes app with a list of notes",
+    "image": "visuals/scribe2.png",
+    "alt": "Scribe notes and to-do app interface",
     "theme": "silver",
     "year": "2023",
+    "visible": true
+  },
+  {
+    "id": "vocal",
+    "title": "Vocal",
+    "info": "A browser-based voice-cloning and speech studio powered by Sarvam AI",
+    "description": "Record, trim, and manage custom voice models and generate speech from text using a browser studio and Node.js API proxy.",
+    "details": [
+      "Built a full-stack voice-cloning interface with microphone recording, live audio meters, a teleprompter with adjustable text size and pace, and Web Audio API WAV trimming before model creation.",
+      "Paired a vanilla frontend and `localStorage` voice library (with local renaming, selection, and Sarvam workspace deletion) with a Node.js server that protects `SARVAM_API_KEY` and enforces quotas, origin checks, and honeypots.",
+      "Supports generating up to 1,000 characters of speech per request with playback and WAV download on a responsive warm yellow and cream UI."
+    ],
+    "link": "https://vocal.savionnadar.com/",
+    "image": "visuals/vocal.png",
+    "alt": "Placeholder image for Vocal voice-cloning interface",
+    "theme": "black",
+    "year": "2026",
     "visible": true
   }
 ]
