@@ -12,7 +12,6 @@
     "link": "https://lnkd.in/p/gkvWs45v",
     "image": "visuals/ted.jpg",
     "alt": "Savion Giving a TED Talk",
-    "theme": "grey",
     "visible": true
   },
   {
@@ -28,7 +27,6 @@
     "link": "https://umatter.dbis.in/",
     "image": "visuals/umatter-presentation.jpg",
     "alt": "Meeting the Education Officer",
-    "theme": "silver",
     "visible": true
   },
   {
@@ -44,7 +42,6 @@
     "link": "https://lnkd.in/p/gcWGKij7",
     "image": "visuals/plakshathon.jpg",
     "alt": "Placeholder image for Plakshathon 5K Race 3rd place finish",
-    "theme": "black",
     "visible": true
   },
   {
@@ -60,7 +57,6 @@
     "link": "",
     "image": "visuals/placeholder-interact-club.jpg",
     "alt": "Placeholder image for Interact Rotary Club Vice President",
-    "theme": "grey",
     "visible": false
   },
   {
@@ -76,7 +72,6 @@
     "link": "https://www.mid-day.com/sports/other-sports/article/mssa-hockey-stanislaus-supreme-22601167",
     "image": "visuals/placeholder-mssa-hockey.jpg",
     "alt": "Placeholder image for U-12 MSSA Hockey Tournament coverage",
-    "theme": "silver",
     "visible": false
   },
   {
@@ -92,7 +87,6 @@
     "link": "https://lnkd.in/p/gTxuDfsF",
     "image": "visuals/helical-slide.jpg",
     "alt": "Placeholder image for Helical Water Slide Research",
-    "theme": "grey",
     "visible": true
   },
   {
@@ -108,7 +102,6 @@
     "link": "https://lnkd.in/p/gEKDYsyK",
     "image": "visuals/igcse.png",
     "alt": "Placeholder image for IGCSE Computer Science school topper award",
-    "theme": "black",
     "visible": true
   }
 ]

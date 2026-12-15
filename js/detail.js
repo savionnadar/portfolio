@@ -80,7 +80,7 @@ function renderPager(entries, index, type) {
 }
 
 function render(entry, entries, index, type) {
-  const theme = THEMES.includes(entry.theme) ? entry.theme : THEMES[index % THEMES.length];
+  const theme = THEMES[index % THEMES.length];
   document.body.classList.add(`theme-${theme}`);
 
   field("count").textContent = pad(index + 1);
