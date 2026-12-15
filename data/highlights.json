@@ -30,5 +30,85 @@
     "alt": "Meeting the Education Officer",
     "theme": "silver",
     "visible": true
+  },
+  {
+    "id": "plakshathon-5k",
+    "title": "Plakshathon 5K",
+    "info": "3rd Place & Personal Best",
+    "description": "Finished 3rd with a personal best in a chilly 13°C Plakshathon 5K at Plaksha University, sharing the podium with Raghav Bagga.",
+    "details": [
+      "Ran the Plakshathon 5K in 13°C weather wearing bib #413 (inspired by Philippians 4:13) to earn a 3rd-place finish and a new personal best.",
+      "Pushed pace alongside friend Raghav Bagga (2nd place) and credited the Athleda team, volunteers, and spectators for a smooth race.",
+      "Key takeaway: competing alongside friends who push your standards makes personal records and podium moments far more meaningful."
+    ],
+    "link": "https://lnkd.in/p/gcWGKij7",
+    "image": "visuals/plakshathon.jpg",
+    "alt": "Placeholder image for Plakshathon 5K Race 3rd place finish",
+    "theme": "black",
+    "visible": true
+  },
+  {
+    "id": "interact-club-vp",
+    "title": "Interact Club",
+    "info": "Vice President",
+    "description": "Elected Vice President of the school's Interact club in 9th grade, leading community service and Gen Z-focused environmental awareness.",
+    "details": [
+      "Planned and led community initiatives supporting underprivileged children and addressing environmental impact.",
+      "Pivoted away from conventional awareness talks toward a creative Gen Z social media campaign tackling everyday littering.",
+      "Key takeaway: effective outreach meets people where they are and turns small collective habits into visible change."
+    ],
+    "link": "",
+    "image": "visuals/placeholder-interact-club.jpg",
+    "alt": "Placeholder image for Interact Rotary Club Vice President",
+    "theme": "grey",
+    "visible": false
+  },
+  {
+    "id": "u12-mssa-hockey",
+    "title": "MSSA Hockey",
+    "info": "Featured in Local Newspapers",
+    "description": "Standout goalkeeper and team leader in the U-12 MSSA hockey tournament, earning features and quotes in local newspapers.",
+    "details": [
+      "Played as goalkeeper and helped guide the team through a challenging tournament run into the finals.",
+      "Earned personal recognition from coaches and coverage across local newspapers with distinct quotes.",
+      "Key takeaway: resilience under pressure and team belief matter most when the stakes are highest."
+    ],
+    "link": "https://www.mid-day.com/sports/other-sports/article/mssa-hockey-stanislaus-supreme-22601167",
+    "image": "visuals/placeholder-mssa-hockey.jpg",
+    "alt": "Placeholder image for U-12 MSSA Hockey Tournament coverage",
+    "theme": "silver",
+    "visible": false
+  },
+  {
+    "id": "helical-water-slide",
+    "title": "Helical Water Slide Research",
+    "info": "Advanced Calculus Optimization Project",
+    "description": "Modeled a fun index F = T · φ(n) and EN 1069-1 safety limits to optimize a 10 m helical body slide across turns, cost, and throughput.",
+    "details": [
+      "Formulated F = T · φ(n) around a 1.5g lateral sweet spot—finding turns max out at 5.56 within headroom while budget hits diminishing returns past ₹22.6 lakh (and a ₹20 lakh steeper design reaches ~350 riders/hr, 46% higher).",
+      "Used a cubic C² transition (~0.6 s) to smooth curvature jumps of up to 0.93g between the spiral and straight run-out.",
+      "Key takeaway: curves, surfaces, differential equations, optimization, and line/surface/volume integrals became practical tools for dimensions, speed, and cost."
+    ],
+    "link": "https://lnkd.in/p/gTxuDfsF",
+    "image": "visuals/helical-slide.jpg",
+    "alt": "Placeholder image for Helical Water Slide Research",
+    "theme": "black",
+    "visible": true
+  },
+  {
+    "id": "igcse-computer-science",
+    "title": "IGCSE Comp Sci",
+    "info": "School Topper Award",
+    "description": "Named IGCSE Computer Science School Topper at the DBIS annual day celebration—fulfilling a childhood goal in the subject's inaugural year at the school.",
+    "details": [
+      "Awarded IGCSE Computer Science School Topper at the annual day celebration in the very first year Computer Science was offered at DBIS.",
+      "Thanked teacher Ms. Jenecia Menezes for her guidance and belief, parents for their silent sacrifices and support, DBIS management for an uplifting environment, and faith as a guiding light.",
+      "Key takeaway: taking things one step at a time, embracing the process, and never looking back turns a childhood dream into reality."
+    ],
+    "link": "https://lnkd.in/p/gEKDYsyK",
+    "image": "visuals/igcse.png",
+    "alt": "Placeholder image for IGCSE Computer Science school topper award",
+    "theme": "grey",
+    "visible": true
   }
 ]

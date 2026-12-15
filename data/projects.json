@@ -42,7 +42,7 @@
       "Scribe is a lightweight notes app written in plain HTML, CSS and JavaScript.",
       "Notes are created, edited and deleted entirely in the browser and persisted with local storage, so nothing ever leaves the device."
     ],
-    "link": "https://savion-scribe.netlify.app/",
+    "link": "https://scribe.savionnadar.com/",
     "image": "visuals/scribe.png",
     "alt": "Scribe notes app with a list of notes",
     "theme": "silver",
