@@ -81,7 +81,7 @@
   },
   {
     "id": "helical-water-slide",
-    "title": "Helical Water Slide Research",
+    "title": "Helical Slide Analysis",
     "info": "Advanced Calculus Optimization Project",
     "description": "Modeled a fun index F = T · φ(n) and EN 1069-1 safety limits to optimize a 10 m helical body slide across turns, cost, and throughput.",
     "details": [
