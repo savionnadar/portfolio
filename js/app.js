@@ -27,7 +27,7 @@ const pad = (n) => String(n).padStart(2, "0");
 const entryId = (entry) => entry.id ?? entry.slug;
 const detailHref = (type, entry) => `detail.html?${new URLSearchParams({ type, id: entryId(entry) })}`;
 // Assign themes by display order so adjacent entries never share a colour.
-const themeFor = (_entry, index) => THEMES[index % THEMES.length];
+const themeFor = (_entry, index) => THEMES[(index + 1) % THEMES.length];
 /** Size class for big Six Caps titles, so long titles still fit (see base.css). */
 const nameSize = (title) => (title.length <= 7 ? "name--s" : title.length <= 13 ? "name--m" : "name--l");
 

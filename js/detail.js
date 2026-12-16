@@ -80,7 +80,8 @@ function renderPager(entries, index, type) {
 }
 
 function render(entry, entries, index, type) {
-  const theme = THEMES[index % THEMES.length];
+  const themeOffset = type === "highlight" ? 1 : 0;
+  const theme = THEMES[(index + themeOffset) % THEMES.length];
   document.body.classList.add(`theme-${theme}`);
 
   field("count").textContent = pad(index + 1);
