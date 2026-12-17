@@ -106,12 +106,10 @@ def fetch_readme(full_name: str) -> str:
         return ""
 
 
-def clamp_info_one_liner(text: str, fallback: str) -> str:
-    cleaned = (text or fallback).strip().splitlines()[0].rstrip(".")
-    words = cleaned.split()
-    if len(words) > 12:
-        cleaned = " ".join(words[:10]).rstrip(".,;:")
-    return cleaned
+def clean_one_sentence(text: str, fallback: str) -> str:
+    raw = (text or fallback).strip()
+    single_line = re.sub(r"\s+", " ", raw)
+    return single_line.rstrip(".").strip()
 
 
 def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) -> dict:
@@ -134,7 +132,7 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         else repo_url
     )
 
-    fallback_info = clamp_info_one_liner(
+    fallback_info = clean_one_sentence(
         repo_desc,
         f"{language or 'Software'} project by {GH_TARGET_USER}",
     )
@@ -181,10 +179,10 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         "and free of marketing clichés or hype.\n\n"
         "Follow these rules strictly:\n"
         "1. `title`: Clean display title for the project.\n"
-        "2. `info`: A short, punchy ONE-LINER for the website card "
-        "(strictly 5-10 words max, no trailing period, no semicolons or multi-clause sentences).\n"
-        "3. `description`: A SHORT PARAGRAPH (1-2 sentences) expanding on what the project is "
-        "and how it's used—do NOT just repeat `info` verbatim.\n"
+        "2. `info`: A proper single-sentence summary that will show up on the website card "
+        "(complete, natural 1-sentence phrasing with no trailing period).\n"
+        "3. `description`: A short paragraph (1-2 sentences) expanding on what the project is "
+        "and how it's used—distinct from `info` rather than repeating it.\n"
         "4. `details`: An array of EXACTLY 3 concise, substantive paragraphs covering: "
         "(a) what it is and why it matters, (b) key technical/design details, and (c) takeaways or how it's used.\n"
         f"5. `image`: Always set to `{placeholder_image}`.\n"
@@ -231,7 +229,7 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         else:
             details = [str(d).strip() for d in details]
 
-        info_val = clamp_info_one_liner(str(parsed.get("info") or ""), fallback["info"])
+        info_val = clean_one_sentence(str(parsed.get("info") or ""), fallback["info"])
 
         return {
             "id": project_id,
