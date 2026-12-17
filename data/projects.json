@@ -2,8 +2,8 @@
   {
     "id": "umatter",
     "title": "uMatter",
-    "info": "A judgment-free wellbeing space for students",
-    "description": "A safe space for students to reflect, connect, and grow.",
+    "info": "A safe space for students to reflect, connect, and grow...",
+    "description": "A safe space for students to reflect, connect, and grow...",
     "details": [
       "uMatter is a judgment-free digital platform designed to break the stigma around school counseling and help students reflect, learn, and reach out without fear.",
       "Built over 5 months with psychiatrists, student surveys, and ethical reviews, the front end is structured into three pillars: Learn (credible resources), Tools (habit and productivity support), and Reach Out (discreet counselor access and the Salus chatbot).",
@@ -11,15 +11,15 @@
     ],
     "link": "https://umatter.dbis.in/",
     "image": "visuals/umatter.png",
-    "alt": "uMatter's Homepage",
-    "year": "2024",
+    "alt": "umatter project interface preview",
+    "year": "2026",
     "visible": true
   },
   {
     "id": "biomimetic-patch-sim",
     "title": "Biomimetic Patch Simulation",
-    "info": "An interactive explainer for a frog- and octopus-inspired drug patch",
-    "description": "A step-by-step visual explainer of a glue-free, self-dosing patch inspired by tree frogs and blue-ringed octopuses.",
+    "info": "Interactive, to-scale simulation of a biomimetic drug patch: tree-frog-inspired pillars grip the skin without glue and drain sweat, and blue-ringed-octopus-inspired gel needles release the drug when warmed by body heat. Single HTML file, no dependencies.",
+    "description": "Interactive, to-scale simulation of a biomimetic drug patch: tree-frog-inspired pillars grip the skin without glue and drain sweat, and blue-ringed-octopus-inspired gel needles release the drug when warmed by body heat. Single HTML file, no dependencies.",
     "details": [
       "An interactive biomimicry explainer for a glue-free, self-dosing patch that uses tree-frog-inspired pillars for moisture-assisted grip and sweat drainage, and blue-ringed octopus-inspired gel needles that trigger drug release at body heat (35–37 °C) without a battery.",
       "Built as a self-contained HTML, CSS, and JavaScript app featuring a scaled Canvas cross-section, six guided steps with camera transitions, live temperature and time readouts, and an SVG release curve over 48 hours.",
@@ -27,31 +27,31 @@
     ],
     "link": "https://nm.savionnadar.com/",
     "image": "visuals/biomimetic-patch-sim.png",
-    "alt": "Biomimetic Patch Simulation Homepage",
-    "year": "2024",
-    "visible": false
+    "alt": "biomimetic-patch-sim project interface preview",
+    "year": "2026",
+    "visible": true
   },
   {
     "id": "scribe",
     "title": "Scribe",
-    "info": "A private notes, to-do, and focus app with optional handwritten PDF import",
-    "description": "A quiet, local-first notes and to-do web app and PWA with Markdown support, reminders, focus timers, and Sarvam Doc AI PDF digitization.",
+    "info": "A distraction-free, minimal note-taking and task management web app featuring rich formatting, dark/light themes, keyboard shortcuts, and automatic local storage persistence.",
+    "description": "A distraction-free, minimal note-taking and task management web app featuring rich formatting, dark/light themes, keyboard shortcuts, and automatic local storage persistence.",
     "details": [
       "Rebuilt Scribe in plain HTML, CSS, and JavaScript as a zero-build PWA featuring a rich Markdown-style editor, `/` insert menu, tags, search, pinning, linked tasks, undo/redo, calendar view, and 30-day recovery with JSON backup.",
       "Added a focus mode timer with local history, browser notifications, `.ics` calendar export, light/dark themes, and a Node.js server proxy (`/api/digitise`) using Sarvam Doc AI to convert handwritten PDFs (up to 25 MB) into Markdown.",
       "Keeps notes, tasks, and preferences stored locally in the browser while keeping the Sarvam API key private on the server."
     ],
     "link": "https://scribe.savionnadar.com/",
-    "image": "visuals/scribe2.png",
-    "alt": "Scribe notes and to-do app interface",
-    "year": "2023",
+    "image": "visuals/scribe.png",
+    "alt": "scribe project interface preview",
+    "year": "2026",
     "visible": true
   },
   {
     "id": "vocal",
     "title": "Vocal",
-    "info": "A browser-based voice-cloning and speech studio powered by Sarvam AI",
-    "description": "Record, trim, and manage custom voice models and generate speech from text using a browser studio and Node.js API proxy.",
+    "info": "A JavaScript project by savionnadar",
+    "description": "A project repository (savionnadar/vocal) curated from starred GitHub work.",
     "details": [
       "Built a full-stack voice-cloning interface with microphone recording, live audio meters, a teleprompter with adjustable text size and pace, and Web Audio API WAV trimming before model creation.",
       "Paired a vanilla frontend and `localStorage` voice library (with local renaming, selection, and Sarvam workspace deletion) with a Node.js server that protects `SARVAM_API_KEY` and enforces quotas, origin checks, and honeypots.",
@@ -59,7 +59,87 @@
     ],
     "link": "https://vocal.savionnadar.com/",
     "image": "visuals/vocal.png",
-    "alt": "Placeholder image for Vocal voice-cloning interface",
+    "alt": "vocal project interface preview",
+    "year": "2026",
+    "visible": true
+  },
+  {
+    "id": "chess-engine",
+    "title": "chess-engine",
+    "info": "Python chess application demonstrating recursive algorithms and game-tree evaluation through a playable Pygame GUI against a Minimax algorithm.",
+    "description": "Python chess application demonstrating recursive algorithms and game-tree evaluation through a playable Pygame GUI against a Minimax algorithm.",
+    "details": [
+      "chess-engine is a project tracked from savionnadar/chess-engine (Python). Python chess application demonstrating recursive algorithms and game-tree evaluation through a playable Pygame GUI against a Minimax algorithm.",
+      "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
+      "Last updated in 2026; kept in sync automatically from GitHub stars."
+    ],
+    "link": "https://github.com/savionnadar/chess-engine",
+    "image": "visuals/chess-engine.png",
+    "alt": "chess-engine project interface preview",
+    "year": "2026",
+    "visible": true
+  },
+  {
+    "id": "website",
+    "title": "website",
+    "info": "A safe space for students to reflect, connect, and grow...",
+    "description": "A safe space for students to reflect, connect, and grow...",
+    "details": [
+      "website is a project tracked from umatter-dbis/website (JavaScript). A safe space for students to reflect, connect, and grow...",
+      "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
+      "Last updated in 2026; kept in sync automatically from GitHub stars."
+    ],
+    "link": "https://github.com/umatter-dbis/website",
+    "image": "visuals/website.png",
+    "alt": "website project interface preview",
+    "year": "2026",
+    "visible": true
+  },
+  {
+    "id": "sefirah",
+    "title": "Sefirah",
+    "info": "Phone Link / KDE Connect alternative",
+    "description": "Phone Link / KDE Connect alternative",
+    "details": [
+      "Sefirah is a project tracked from shrimqy/Sefirah (C#). Phone Link / KDE Connect alternative",
+      "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
+      "Last updated in 2026; kept in sync automatically from GitHub stars."
+    ],
+    "link": "https://github.com/shrimqy/Sefirah",
+    "image": "visuals/sefirah.png",
+    "alt": "Sefirah project interface preview",
+    "year": "2026",
+    "visible": true
+  },
+  {
+    "id": "espanso",
+    "title": "espanso",
+    "info": "A Privacy-first, Cross-platform Text Expander written in Rust",
+    "description": "A Privacy-first, Cross-platform Text Expander written in Rust",
+    "details": [
+      "espanso is a project tracked from espanso/espanso (Rust). A Privacy-first, Cross-platform Text Expander written in Rust",
+      "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
+      "Last updated in 2026; kept in sync automatically from GitHub stars."
+    ],
+    "link": "https://github.com/espanso/espanso",
+    "image": "visuals/espanso.png",
+    "alt": "espanso project interface preview",
+    "year": "2026",
+    "visible": true
+  },
+  {
+    "id": "project-medical-pager-chat",
+    "title": "project_medical_pager_chat",
+    "info": "Medical Pager Chat App powered by GetStream",
+    "description": "Medical Pager Chat App powered by GetStream",
+    "details": [
+      "project_medical_pager_chat is a project tracked from adrianhajdin/project_medical_pager_chat (JavaScript). Medical Pager Chat App powered by GetStream",
+      "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
+      "Last updated in 2026; kept in sync automatically from GitHub stars."
+    ],
+    "link": "https://github.com/adrianhajdin/project_medical_pager_chat",
+    "image": "visuals/project-medical-pager-chat.png",
+    "alt": "project_medical_pager_chat project interface preview",
     "year": "2026",
     "visible": true
   }
