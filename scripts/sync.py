@@ -5,10 +5,10 @@ import re
 from pathlib import Path
 import requests
 
-GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
-GH_TARGET_USER = os.environ.get("GH_TARGET_USER", "")
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
+GH_TARGET_USER = "savionnadar"
 JSON_PATH = Path(os.environ.get("JSON_PATH", "data/projects.json"))
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
 GH_HEADERS = {
     "Accept": "application/vnd.github+json",
@@ -18,8 +18,12 @@ if GITHUB_TOKEN:
     GH_HEADERS["Authorization"] = f"Bearer {GITHUB_TOKEN}"
 
 
+def normalize_url(url: str) -> str:
+    return (url or "").strip().rstrip("/").lower()
+
+
 def slugify_id(name: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    slug = re.sub(r"[^a-z0-9]+", "-", (name or "").lower()).strip("-")
     return slug or "project"
 
 
@@ -44,12 +48,8 @@ def fetch_starred_repos() -> list[dict]:
     repos: list[dict] = []
     page = 1
     per_page = 100
-
-    base_url = (
-        "https://api.github.com/user/starred"
-        if GITHUB_TOKEN and not GH_TARGET_USER
-        else f"https://api.github.com/users/{GH_TARGET_USER}/starred"
-    )
+    base_url = f"https://api.github.com/users/{GH_TARGET_USER}/starred"
+    print(f"Querying starred endpoint: {base_url}")
 
     while True:
         url = f"{base_url}?per_page={per_page}&page={page}"
@@ -63,6 +63,9 @@ def fetch_starred_repos() -> list[dict]:
             break
         page += 1
 
+    print(f"Total starred repos returned by GitHub API: {len(repos)}")
+    for r in repos:
+        print(f"  [STARRED] id={r.get('id')} full_name={r.get('full_name')} url={r.get('html_url')}")
     return repos
 
 
@@ -95,6 +98,7 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         else slugify_id(repo_name)
     )
     placeholder_image = f"visuals/{project_id}.png"
+    default_link = (existing_entry.get("link") if existing_entry and existing_entry.get("link") else repo_url)
 
     fallback = {
         "id": project_id,
@@ -109,7 +113,7 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
             "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
             f"Last updated in {year}; kept in sync automatically from GitHub stars.",
         ],
-        "link": repo_url,
+        "link": default_link,
         "image": placeholder_image,
         "alt": f"{repo_name} project interface preview",
         "year": year,
@@ -129,16 +133,12 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         "3. `description`: One clear sentence describing what the project is and how it works.\n"
         "4. `details`: An array of EXACTLY 3 concise, substantive paragraphs covering: "
         "(a) what it is and why it matters, (b) key technical/design details, and (c) takeaways or how it's used.\n"
-        "5. `link`: Check `README.md` for an explicit website/app/demo URL for this project. "
-        "Ignore shield/badge URLs, raw GitHub repo links unless no website URL exists in README, and unrelated social links. "
-        f"If no website URL is mentioned in `README.md`, set `link` to `{repo_url}`.\n"
-        f"6. `image`: Always set to `{placeholder_image}`.\n"
-        "7. `alt`: Short, natural alt text describing the visual preview for this project "
+        f"5. `image`: Always set to `{placeholder_image}`.\n"
+        "6. `alt`: Short, natural alt text describing the visual preview for this project "
         "(e.g., 'Scribe notes and to-do app interface', never 'Placeholder image...').\n"
-        f"8. `year`: Always set to `{year}`.\n"
-        "9. `visible`: Always set to `true`.\n\n"
+        f"7. `year`: Always set to `{year}`.\n"
+        "8. `visible`: Always set to `true`.\n\n"
         f"Repository full_name: {full_name}\n"
-        f"Repository html_url: {repo_url}\n"
         f"Repository description: {repo_desc or 'None'}\n"
         f"Primary language: {language or 'Unknown'}\n"
         f"Last updated year: {year}\n"
@@ -149,7 +149,6 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         '  "info": "string",\n'
         '  "description": "string",\n'
         '  "details": ["string", "string", "string"],\n'
-        '  "link": "string",\n'
         '  "image": "string",\n'
         '  "alt": "string",\n'
         '  "year": "string",\n'
@@ -178,17 +177,13 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         else:
             details = [str(d).strip() for d in details]
 
-        link = str(parsed.get("link") or "").strip()
-        if not link.startswith(("http://", "https://")):
-            link = repo_url
-
         return {
             "id": project_id,
             "title": str(parsed.get("title") or fallback["title"]).strip(),
             "info": str(parsed.get("info") or fallback["info"]).strip(),
             "description": str(parsed.get("description") or fallback["description"]).strip(),
             "details": details,
-            "link": link,
+            "link": default_link,
             "image": placeholder_image,
             "alt": str(parsed.get("alt") or fallback["alt"]).strip(),
             "year": year,
@@ -199,53 +194,79 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         return fallback
 
 
+def find_matching_repo(item: dict, starred_repos: list[dict], already_matched: set[str]) -> dict | None:
+    item_link = normalize_url(item.get("link") or "")
+    item_id = slugify_id(item.get("id") or "")
+    item_title = slugify_id(item.get("title") or "")
+
+    for repo in starred_repos:
+        s_full = (repo.get("full_name") or "").strip().lower()
+        if s_full in already_matched:
+            continue
+
+        s_url = normalize_url(repo.get("html_url") or "")
+        s_homepage = normalize_url(repo.get("homepage") or "")
+        s_name = slugify_id(repo.get("name") or "")
+
+        if item_link and item_link in {s_url, s_homepage}:
+            return repo
+        if item_id and (item_id == s_name or s_name.startswith(f"{item_id}-") or item_id.startswith(f"{s_name}-")):
+            return repo
+        if item_title and item_title == s_name:
+            return repo
+        if s_name and f"://{s_name}." in item_link:
+            return repo
+
+    return None
+
+
 def main() -> None:
     projects = load_projects()
     starred_repos = fetch_starred_repos()
 
-    starred_by_url: dict[str, dict] = {}
+    if not starred_repos and projects:
+        print("Warning: 0 starred repos returned; leaving existing projects untouched to avoid accidental wipe.")
+        return
+
+    starred_lookup: dict[str, dict] = {}
     for repo in starred_repos:
-        html_url = (repo.get("html_url") or "").rstrip("/").lower()
-        if html_url:
-            starred_by_url[html_url] = repo
+        full_name = (repo.get("full_name") or "").strip().lower()
+        if full_name:
+            starred_lookup[full_name] = repo
 
     updated_projects: list[dict] = []
-    matched_starred_urls: set[str] = set()
+    matched_full_names: set[str] = set()
+    hidden_count = 0
+    refreshed_count = 0
+    added_count = 0
 
     for item in projects:
         if not isinstance(item, dict):
             continue
 
-        item_link = (item.get("link") or "").rstrip("/").lower()
-        repo_match = starred_by_url.get(item_link)
-
-        if not repo_match:
-            for s_url, s_repo in starred_by_url.items():
-                s_html = (s_repo.get("html_url") or "").rstrip("/").lower()
-                s_full = (s_repo.get("full_name") or "").lower()
-                if item_link == s_html or (s_full and s_full in item_link):
-                    repo_match = s_repo
-                    break
+        repo_match = find_matching_repo(item, starred_repos, matched_full_names)
 
         if repo_match:
-            s_url = (repo_match.get("html_url") or "").rstrip("/").lower()
-            matched_starred_urls.add(s_url)
-            print(f"Refreshing starred repo: {repo_match.get('full_name')}")
+            s_full = (repo_match.get("full_name") or "").strip().lower()
+            matched_full_names.add(s_full)
+            print(f"Refreshing starred repo: {repo_match.get('full_name')} -> id={item.get('id')} (visible: true)")
             readme = fetch_readme(repo_match["full_name"])
             refreshed = build_entry_with_ai(repo_match, readme, existing_entry=item)
             updated_projects.append(refreshed)
+            refreshed_count += 1
         else:
             unstarred_item = dict(item)
             unstarred_item["visible"] = False
+            print(f"Not in starred list -> setting visible: false for id={item.get('id')}")
             updated_projects.append(unstarred_item)
+            hidden_count += 1
 
-    for repo in starred_repos:
-        s_url = (repo.get("html_url") or "").rstrip("/").lower()
-        if s_url in matched_starred_urls:
+    for s_full, repo in starred_lookup.items():
+        if s_full in matched_full_names:
             continue
 
         full_name = repo.get("full_name", "")
-        print(f"Adding newly starred repo: {full_name}")
+        print(f"Adding new starred repo: {full_name} (visible: true)")
         readme = fetch_readme(full_name) if full_name else ""
         new_entry = build_entry_with_ai(repo, readme, existing_entry=None)
 
@@ -258,13 +279,17 @@ def main() -> None:
             counter += 1
 
         updated_projects.append(new_entry)
+        added_count += 1
 
     JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
     JSON_PATH.write_text(
         json.dumps(updated_projects, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
-    print(f"Wrote {len(updated_projects)} project(s) to {JSON_PATH}.")
+    print(
+        f"Summary: {refreshed_count} refreshed, {added_count} added, "
+        f"{hidden_count} set to visible: false -> {JSON_PATH}."
+    )
 
 
 if __name__ == "__main__":
