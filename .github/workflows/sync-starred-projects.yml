@@ -1,0 +1,51 @@
+name: Sync Starred Repos to data/projects.json (PR)
+
+on:
+  schedule:
+    - cron: "0 */12 * * *"   # Every 12 hours (UTC)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-starred-projects-json
+  cancel-in-progress: false
+
+jobs:
+  sync-projects:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run starred projects sync agent
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_STARS_TOKEN }}
+          GH_TARGET_USER: ${{ vars.GH_TARGET_USER }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          JSON_PATH: data/projects.json
+        run: python scripts/sync.py
+
+      - name: Open Pull Request with updates
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: sync starred GitHub repositories to data/projects.json"
+          title: "chore: sync starred repos in data/projects.json"
+          body: |
+            Automated update to `data/projects.json` based on current GitHub starred repositories.
+
+            - Starred repos are set to `"visible": true` and refreshed (`year` from last update, `link` from README with GitHub fallback, `visuals/<id>.png` placeholder).
+            - Unstarred repos remain in `data/projects.json` with `"visible": false`.
+          branch: chore/sync-starred-projects
+          delete-branch: true

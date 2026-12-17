@@ -1,0 +1,271 @@
+import base64
+import json
+import os
+import re
+from pathlib import Path
+import requests
+
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
+GH_TARGET_USER = os.environ.get("GH_TARGET_USER", "")
+JSON_PATH = Path(os.environ.get("JSON_PATH", "data/projects.json"))
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+
+GH_HEADERS = {
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+}
+if GITHUB_TOKEN:
+    GH_HEADERS["Authorization"] = f"Bearer {GITHUB_TOKEN}"
+
+
+def slugify_id(name: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    return slug or "project"
+
+
+def extract_year(repo: dict) -> str:
+    timestamp = repo.get("updated_at") or repo.get("pushed_at") or repo.get("created_at") or ""
+    return timestamp[:4] if len(timestamp) >= 4 else "2026"
+
+
+def load_projects() -> list[dict]:
+    if not JSON_PATH.exists():
+        return []
+    raw = JSON_PATH.read_text(encoding="utf-8").strip()
+    if not raw:
+        return []
+    data = json.loads(raw)
+    if not isinstance(data, list):
+        raise ValueError(f"{JSON_PATH} must contain a top-level JSON array.")
+    return data
+
+
+def fetch_starred_repos() -> list[dict]:
+    repos: list[dict] = []
+    page = 1
+    per_page = 100
+
+    base_url = (
+        "https://api.github.com/user/starred"
+        if GITHUB_TOKEN and not GH_TARGET_USER
+        else f"https://api.github.com/users/{GH_TARGET_USER}/starred"
+    )
+
+    while True:
+        url = f"{base_url}?per_page={per_page}&page={page}"
+        resp = requests.get(url, headers=GH_HEADERS, timeout=20)
+        resp.raise_for_status()
+        batch = resp.json()
+        if not batch:
+            break
+        repos.extend(batch)
+        if len(batch) < per_page:
+            break
+        page += 1
+
+    return repos
+
+
+def fetch_readme(full_name: str) -> str:
+    url = f"https://api.github.com/repos/{full_name}/readme"
+    resp = requests.get(url, headers=GH_HEADERS, timeout=15)
+    if resp.status_code != 200:
+        return ""
+    encoded = resp.json().get("content", "")
+    if not encoded:
+        return ""
+    try:
+        decoded = base64.b64decode(encoded).decode("utf-8", errors="ignore")
+        return decoded[:6000]
+    except Exception:
+        return ""
+
+
+def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) -> dict:
+    repo_name = repo.get("name") or "Project"
+    full_name = repo.get("full_name") or repo_name
+    repo_url = repo.get("html_url") or ""
+    repo_desc = repo.get("description") or ""
+    language = repo.get("language") or ""
+    year = extract_year(repo)
+
+    project_id = (
+        existing_entry.get("id")
+        if existing_entry and existing_entry.get("id")
+        else slugify_id(repo_name)
+    )
+    placeholder_image = f"visuals/{project_id}.png"
+
+    fallback = {
+        "id": project_id,
+        "title": existing_entry.get("title") if existing_entry else repo_name,
+        "info": repo_desc or f"A {language or 'software'} project by {full_name.split('/')[0]}",
+        "description": repo_desc or f"A project repository ({full_name}) curated from starred GitHub work.",
+        "details": existing_entry.get("details")
+        if existing_entry and isinstance(existing_entry.get("details"), list) and len(existing_entry["details"]) == 3
+        else [
+            f"{repo_name} is a project tracked from {full_name} ({language or 'general'}). "
+            + (repo_desc if repo_desc else "Built to explore practical software and interactive ideas."),
+            "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
+            f"Last updated in {year}; kept in sync automatically from GitHub stars.",
+        ],
+        "link": repo_url,
+        "image": placeholder_image,
+        "alt": f"{repo_name} project interface preview",
+        "year": year,
+        "visible": True,
+    }
+
+    if not GEMINI_API_KEY:
+        return fallback
+
+    prompt = (
+        "You are updating a portfolio `projects.json` entry for a GitHub repository.\n"
+        "Write in a grounded, human, thoughtful builder voice: clear, specific, empathetic to users, "
+        "and free of marketing clichés or hype.\n\n"
+        "Follow these rules strictly:\n"
+        "1. `title`: Clean display title for the project.\n"
+        "2. `info`: Short one-line summary (around 6-12 words, no trailing period).\n"
+        "3. `description`: One clear sentence describing what the project is and how it works.\n"
+        "4. `details`: An array of EXACTLY 3 concise, substantive paragraphs covering: "
+        "(a) what it is and why it matters, (b) key technical/design details, and (c) takeaways or how it's used.\n"
+        "5. `link`: Check `README.md` for an explicit website/app/demo URL for this project. "
+        "Ignore shield/badge URLs, raw GitHub repo links unless no website URL exists in README, and unrelated social links. "
+        f"If no website URL is mentioned in `README.md`, set `link` to `{repo_url}`.\n"
+        f"6. `image`: Always set to `{placeholder_image}`.\n"
+        "7. `alt`: Short, natural alt text describing the visual preview for this project "
+        "(e.g., 'Scribe notes and to-do app interface', never 'Placeholder image...').\n"
+        f"8. `year`: Always set to `{year}`.\n"
+        "9. `visible`: Always set to `true`.\n\n"
+        f"Repository full_name: {full_name}\n"
+        f"Repository html_url: {repo_url}\n"
+        f"Repository description: {repo_desc or 'None'}\n"
+        f"Primary language: {language or 'Unknown'}\n"
+        f"Last updated year: {year}\n"
+        f"README.md:\n{readme or 'No README.md available.'}\n\n"
+        "Return ONLY valid JSON matching this exact schema:\n"
+        "{\n"
+        '  "title": "string",\n'
+        '  "info": "string",\n'
+        '  "description": "string",\n'
+        '  "details": ["string", "string", "string"],\n'
+        '  "link": "string",\n'
+        '  "image": "string",\n'
+        '  "alt": "string",\n'
+        '  "year": "string",\n'
+        '  "visible": true\n'
+        "}"
+    )
+
+    api_url = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+    )
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"responseMimeType": "application/json"},
+    }
+
+    try:
+        resp = requests.post(api_url, json=payload, timeout=35)
+        resp.raise_for_status()
+        raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+        parsed = json.loads(raw_text)
+
+        details = parsed.get("details")
+        if not isinstance(details, list) or len(details) != 3:
+            details = fallback["details"]
+        else:
+            details = [str(d).strip() for d in details]
+
+        link = str(parsed.get("link") or "").strip()
+        if not link.startswith(("http://", "https://")):
+            link = repo_url
+
+        return {
+            "id": project_id,
+            "title": str(parsed.get("title") or fallback["title"]).strip(),
+            "info": str(parsed.get("info") or fallback["info"]).strip(),
+            "description": str(parsed.get("description") or fallback["description"]).strip(),
+            "details": details,
+            "link": link,
+            "image": placeholder_image,
+            "alt": str(parsed.get("alt") or fallback["alt"]).strip(),
+            "year": year,
+            "visible": True,
+        }
+    except Exception as exc:
+        print(f"Warning: AI enrichment failed for {full_name}: {exc}")
+        return fallback
+
+
+def main() -> None:
+    projects = load_projects()
+    starred_repos = fetch_starred_repos()
+
+    starred_by_url: dict[str, dict] = {}
+    for repo in starred_repos:
+        html_url = (repo.get("html_url") or "").rstrip("/").lower()
+        if html_url:
+            starred_by_url[html_url] = repo
+
+    updated_projects: list[dict] = []
+    matched_starred_urls: set[str] = set()
+
+    for item in projects:
+        if not isinstance(item, dict):
+            continue
+
+        item_link = (item.get("link") or "").rstrip("/").lower()
+        repo_match = starred_by_url.get(item_link)
+
+        if not repo_match:
+            for s_url, s_repo in starred_by_url.items():
+                s_html = (s_repo.get("html_url") or "").rstrip("/").lower()
+                s_full = (s_repo.get("full_name") or "").lower()
+                if item_link == s_html or (s_full and s_full in item_link):
+                    repo_match = s_repo
+                    break
+
+        if repo_match:
+            s_url = (repo_match.get("html_url") or "").rstrip("/").lower()
+            matched_starred_urls.add(s_url)
+            print(f"Refreshing starred repo: {repo_match.get('full_name')}")
+            readme = fetch_readme(repo_match["full_name"])
+            refreshed = build_entry_with_ai(repo_match, readme, existing_entry=item)
+            updated_projects.append(refreshed)
+        else:
+            unstarred_item = dict(item)
+            unstarred_item["visible"] = False
+            updated_projects.append(unstarred_item)
+
+    for repo in starred_repos:
+        s_url = (repo.get("html_url") or "").rstrip("/").lower()
+        if s_url in matched_starred_urls:
+            continue
+
+        full_name = repo.get("full_name", "")
+        print(f"Adding newly starred repo: {full_name}")
+        readme = fetch_readme(full_name) if full_name else ""
+        new_entry = build_entry_with_ai(repo, readme, existing_entry=None)
+
+        existing_ids = {p.get("id") for p in updated_projects}
+        base_id = new_entry["id"]
+        counter = 2
+        while new_entry["id"] in existing_ids:
+            new_entry["id"] = f"{base_id}-{counter}"
+            new_entry["image"] = f"visuals/{new_entry['id']}.png"
+            counter += 1
+
+        updated_projects.append(new_entry)
+
+    JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
+    JSON_PATH.write_text(
+        json.dumps(updated_projects, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    print(f"Wrote {len(updated_projects)} project(s) to {JSON_PATH}.")
+
+
+if __name__ == "__main__":
+    main()
