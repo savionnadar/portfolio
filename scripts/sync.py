@@ -106,6 +106,14 @@ def fetch_readme(full_name: str) -> str:
         return ""
 
 
+def clamp_info_one_liner(text: str, fallback: str) -> str:
+    cleaned = (text or fallback).strip().splitlines()[0].rstrip(".")
+    words = cleaned.split()
+    if len(words) > 12:
+        cleaned = " ".join(words[:10]).rstrip(".,;:")
+    return cleaned
+
+
 def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) -> dict:
     repo_name = repo.get("name") or "Project"
     full_name = repo.get("full_name") or repo_name
@@ -126,10 +134,9 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         else repo_url
     )
 
-    fallback_info = (
-        repo_desc.rstrip(".")
-        if repo_desc
-        else f"{language or 'Software'} project by {GH_TARGET_USER}"
+    fallback_info = clamp_info_one_liner(
+        repo_desc,
+        f"{language or 'Software'} project by {GH_TARGET_USER}",
     )
     fallback_description = (
         repo_desc
@@ -174,8 +181,8 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         "and free of marketing clichés or hype.\n\n"
         "Follow these rules strictly:\n"
         "1. `title`: Clean display title for the project.\n"
-        "2. `info`: A crisp ONE-LINER that will show up on the website card "
-        "(around 6-12 words, no trailing period, easy to scan at a glance).\n"
+        "2. `info`: A short, punchy ONE-LINER for the website card "
+        "(strictly 5-10 words max, no trailing period, no semicolons or multi-clause sentences).\n"
         "3. `description`: A SHORT PARAGRAPH (1-2 sentences) expanding on what the project is "
         "and how it's used—do NOT just repeat `info` verbatim.\n"
         "4. `details`: An array of EXACTLY 3 concise, substantive paragraphs covering: "
@@ -224,7 +231,7 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         else:
             details = [str(d).strip() for d in details]
 
-        info_val = str(parsed.get("info") or fallback["info"]).strip().rstrip(".")
+        info_val = clamp_info_one_liner(str(parsed.get("info") or ""), fallback["info"])
 
         return {
             "id": project_id,
@@ -332,7 +339,10 @@ def main() -> None:
             continue
 
         full_name = repo.get("full_name", "")
-        print(f"Adding new starred repo owned by {GH_TARGET_USER}: {full_name} (visible: true)")
+        print(
+            f"Adding new starred repo owned by {GH_TARGET_USER}: "
+            f"{full_name} (visible: true)"
+        )
         readme = fetch_readme(full_name) if full_name else ""
         new_entry = build_entry_with_ai(repo, readme, existing_entry=None)
 
