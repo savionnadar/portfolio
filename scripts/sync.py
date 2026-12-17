@@ -32,6 +32,14 @@ def extract_year(repo: dict) -> str:
     return timestamp[:4] if len(timestamp) >= 4 else "2026"
 
 
+def is_owned_by_target_user(repo: dict) -> bool:
+    owner_login = ((repo.get("owner") or {}).get("login") or "").strip().lower()
+    if owner_login:
+        return owner_login == GH_TARGET_USER.lower()
+    full_name = (repo.get("full_name") or "").strip().lower()
+    return full_name.startswith(f"{GH_TARGET_USER.lower()}/")
+
+
 def load_projects() -> list[dict]:
     if not JSON_PATH.exists():
         return []
@@ -63,10 +71,16 @@ def fetch_starred_repos() -> list[dict]:
             break
         page += 1
 
-    print(f"Total starred repos returned by GitHub API: {len(repos)}")
-    for r in repos:
-        print(f"  [STARRED] id={r.get('id')} full_name={r.get('full_name')} url={r.get('html_url')}")
-    return repos
+    owned_repos = [r for r in repos if is_owned_by_target_user(r)]
+    skipped_count = len(repos) - len(owned_repos)
+    print(
+        f"Total starred repos returned: {len(repos)} | "
+        f"Owned by {GH_TARGET_USER}: {len(owned_repos)} | "
+        f"Skipped (not owned by {GH_TARGET_USER}): {skipped_count}"
+    )
+    for r in owned_repos:
+        print(f"  [OWNED STARRED] id={r.get('id')} full_name={r.get('full_name')} url={r.get('html_url')}")
+    return owned_repos
 
 
 def fetch_readme(full_name: str) -> str:
@@ -98,12 +112,16 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         else slugify_id(repo_name)
     )
     placeholder_image = f"visuals/{project_id}.png"
-    default_link = (existing_entry.get("link") if existing_entry and existing_entry.get("link") else repo_url)
+    default_link = (
+        existing_entry.get("link")
+        if existing_entry and existing_entry.get("link")
+        else repo_url
+    )
 
     fallback = {
         "id": project_id,
         "title": existing_entry.get("title") if existing_entry else repo_name,
-        "info": repo_desc or f"A {language or 'software'} project by {full_name.split('/')[0]}",
+        "info": repo_desc or f"A {language or 'software'} project by {GH_TARGET_USER}",
         "description": repo_desc or f"A project repository ({full_name}) curated from starred GitHub work.",
         "details": existing_entry.get("details")
         if existing_entry and isinstance(existing_entry.get("details"), list) and len(existing_entry["details"]) == 3
@@ -194,12 +212,12 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         return fallback
 
 
-def find_matching_repo(item: dict, starred_repos: list[dict], already_matched: set[str]) -> dict | None:
+def find_matching_repo(item: dict, owned_starred_repos: list[dict], already_matched: set[str]) -> dict | None:
     item_link = normalize_url(item.get("link") or "")
     item_id = slugify_id(item.get("id") or "")
     item_title = slugify_id(item.get("title") or "")
 
-    for repo in starred_repos:
+    for repo in owned_starred_repos:
         s_full = (repo.get("full_name") or "").strip().lower()
         if s_full in already_matched:
             continue
@@ -222,14 +240,17 @@ def find_matching_repo(item: dict, starred_repos: list[dict], already_matched: s
 
 def main() -> None:
     projects = load_projects()
-    starred_repos = fetch_starred_repos()
+    owned_starred_repos = fetch_starred_repos()
 
-    if not starred_repos and projects:
-        print("Warning: 0 starred repos returned; leaving existing projects untouched to avoid accidental wipe.")
+    if not owned_starred_repos and projects:
+        print(
+            f"Warning: 0 starred repos owned by {GH_TARGET_USER} returned; "
+            "leaving existing projects untouched to avoid accidental wipe."
+        )
         return
 
     starred_lookup: dict[str, dict] = {}
-    for repo in starred_repos:
+    for repo in owned_starred_repos:
         full_name = (repo.get("full_name") or "").strip().lower()
         if full_name:
             starred_lookup[full_name] = repo
@@ -244,7 +265,7 @@ def main() -> None:
         if not isinstance(item, dict):
             continue
 
-        repo_match = find_matching_repo(item, starred_repos, matched_full_names)
+        repo_match = find_matching_repo(item, owned_starred_repos, matched_full_names)
 
         if repo_match:
             s_full = (repo_match.get("full_name") or "").strip().lower()
@@ -257,7 +278,7 @@ def main() -> None:
         else:
             unstarred_item = dict(item)
             unstarred_item["visible"] = False
-            print(f"Not in starred list -> setting visible: false for id={item.get('id')}")
+            print(f"Not in your starred repos -> setting visible: false for id={item.get('id')}")
             updated_projects.append(unstarred_item)
             hidden_count += 1
 
@@ -266,7 +287,7 @@ def main() -> None:
             continue
 
         full_name = repo.get("full_name", "")
-        print(f"Adding new starred repo: {full_name} (visible: true)")
+        print(f"Adding new starred repo owned by {GH_TARGET_USER}: {full_name} (visible: true)")
         readme = fetch_readme(full_name) if full_name else ""
         new_entry = build_entry_with_ai(repo, readme, existing_entry=None)
 
@@ -294,3 +315,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+    
