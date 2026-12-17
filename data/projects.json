@@ -2,7 +2,7 @@
   {
     "id": "umatter",
     "title": "uMatter",
-    "info": "A safe space for students to reflect, connect, and grow...",
+    "info": "A safe space for students to reflect, connect, and grow",
     "description": "A safe space for students to reflect, connect, and grow...",
     "details": [
       "uMatter is a judgment-free digital platform designed to break the stigma around school counseling and help students reflect, learn, and reach out without fear.",
@@ -18,7 +18,7 @@
   {
     "id": "biomimetic-patch-sim",
     "title": "Biomimetic Patch Simulation",
-    "info": "Interactive, to-scale simulation of a biomimetic drug patch: tree-frog-inspired pillars grip the skin without glue and drain sweat, and blue-ringed-octopus-inspired gel needles release the drug when warmed by body heat. Single HTML file, no dependencies.",
+    "info": "Interactive, to-scale simulation of a biomimetic drug patch: tree-frog-inspired pillars grip the skin without glue and drain sweat, and blue-ringed-octopus-inspired gel needles release the drug when warmed by body heat. Single HTML file, no dependencies",
     "description": "Interactive, to-scale simulation of a biomimetic drug patch: tree-frog-inspired pillars grip the skin without glue and drain sweat, and blue-ringed-octopus-inspired gel needles release the drug when warmed by body heat. Single HTML file, no dependencies.",
     "details": [
       "An interactive biomimicry explainer for a glue-free, self-dosing patch that uses tree-frog-inspired pillars for moisture-assisted grip and sweat drainage, and blue-ringed octopus-inspired gel needles that trigger drug release at body heat (35–37 °C) without a battery.",
@@ -34,7 +34,7 @@
   {
     "id": "scribe",
     "title": "Scribe",
-    "info": "A distraction-free, minimal note-taking and task management web app featuring rich formatting, dark/light themes, keyboard shortcuts, and automatic local storage persistence.",
+    "info": "A distraction-free, minimal note-taking and task management web app featuring rich formatting, dark/light themes, keyboard shortcuts, and automatic local storage persistence",
     "description": "A distraction-free, minimal note-taking and task management web app featuring rich formatting, dark/light themes, keyboard shortcuts, and automatic local storage persistence.",
     "details": [
       "Rebuilt Scribe in plain HTML, CSS, and JavaScript as a zero-build PWA featuring a rich Markdown-style editor, `/` insert menu, tags, search, pinning, linked tasks, undo/redo, calendar view, and 30-day recovery with JSON backup.",
@@ -50,7 +50,7 @@
   {
     "id": "vocal",
     "title": "Vocal",
-    "info": "A JavaScript project by savionnadar",
+    "info": "JavaScript project by savionnadar",
     "description": "A project repository (savionnadar/vocal) curated from starred GitHub work.",
     "details": [
       "Built a full-stack voice-cloning interface with microphone recording, live audio meters, a teleprompter with adjustable text size and pace, and Web Audio API WAV trimming before model creation.",
@@ -66,7 +66,7 @@
   {
     "id": "chess-engine",
     "title": "chess-engine",
-    "info": "Python chess application demonstrating recursive algorithms and game-tree evaluation through a playable Pygame GUI against a Minimax algorithm.",
+    "info": "Python chess application demonstrating recursive algorithms and game-tree evaluation through a playable Pygame GUI against a Minimax algorithm",
     "description": "Python chess application demonstrating recursive algorithms and game-tree evaluation through a playable Pygame GUI against a Minimax algorithm.",
     "details": [
       "chess-engine is a project tracked from savionnadar/chess-engine (Python). Python chess application demonstrating recursive algorithms and game-tree evaluation through a playable Pygame GUI against a Minimax algorithm.",
