@@ -28,7 +28,12 @@ def slugify_id(name: str) -> str:
 
 
 def extract_year(repo: dict) -> str:
-    timestamp = repo.get("updated_at") or repo.get("pushed_at") or repo.get("created_at") or ""
+    timestamp = (
+        repo.get("updated_at")
+        or repo.get("pushed_at")
+        or repo.get("created_at")
+        or ""
+    )
     return timestamp[:4] if len(timestamp) >= 4 else "2026"
 
 
@@ -79,7 +84,10 @@ def fetch_starred_repos() -> list[dict]:
         f"Skipped (not owned by {GH_TARGET_USER}): {skipped_count}"
     )
     for r in owned_repos:
-        print(f"  [OWNED STARRED] id={r.get('id')} full_name={r.get('full_name')} url={r.get('html_url')}")
+        print(
+            f"  [OWNED STARRED] id={r.get('id')} "
+            f"full_name={r.get('full_name')} url={r.get('html_url')}"
+        )
     return owned_repos
 
 
@@ -118,19 +126,38 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         else repo_url
     )
 
+    fallback_info = (
+        repo_desc.rstrip(".")
+        if repo_desc
+        else f"{language or 'Software'} project by {GH_TARGET_USER}"
+    )
+    fallback_description = (
+        repo_desc
+        if repo_desc
+        else f"A project repository ({full_name}) curated from starred GitHub work."
+    )
+
     fallback = {
         "id": project_id,
         "title": existing_entry.get("title") if existing_entry else repo_name,
-        "info": repo_desc or f"A {language or 'software'} project by {GH_TARGET_USER}",
-        "description": repo_desc or f"A project repository ({full_name}) curated from starred GitHub work.",
-        "details": existing_entry.get("details")
-        if existing_entry and isinstance(existing_entry.get("details"), list) and len(existing_entry["details"]) == 3
-        else [
-            f"{repo_name} is a project tracked from {full_name} ({language or 'general'}). "
-            + (repo_desc if repo_desc else "Built to explore practical software and interactive ideas."),
-            "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
-            f"Last updated in {year}; kept in sync automatically from GitHub stars.",
-        ],
+        "info": fallback_info,
+        "description": fallback_description,
+        "details": (
+            existing_entry.get("details")
+            if existing_entry
+            and isinstance(existing_entry.get("details"), list)
+            and len(existing_entry["details"]) == 3
+            else [
+                f"{repo_name} is a project tracked from {full_name} ({language or 'general'}). "
+                + (
+                    repo_desc
+                    if repo_desc
+                    else "Built to explore practical software and interactive ideas."
+                ),
+                "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
+                f"Last updated in {year}; kept in sync automatically from GitHub stars.",
+            ]
+        ),
         "link": default_link,
         "image": placeholder_image,
         "alt": f"{repo_name} project interface preview",
@@ -147,8 +174,10 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         "and free of marketing clichés or hype.\n\n"
         "Follow these rules strictly:\n"
         "1. `title`: Clean display title for the project.\n"
-        "2. `info`: Short one-line summary (around 6-12 words, no trailing period).\n"
-        "3. `description`: One clear sentence describing what the project is and how it works.\n"
+        "2. `info`: A crisp ONE-LINER that will show up on the website card "
+        "(around 6-12 words, no trailing period, easy to scan at a glance).\n"
+        "3. `description`: A SHORT PARAGRAPH (1-2 sentences) expanding on what the project is "
+        "and how it's used—do NOT just repeat `info` verbatim.\n"
         "4. `details`: An array of EXACTLY 3 concise, substantive paragraphs covering: "
         "(a) what it is and why it matters, (b) key technical/design details, and (c) takeaways or how it's used.\n"
         f"5. `image`: Always set to `{placeholder_image}`.\n"
@@ -195,11 +224,15 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         else:
             details = [str(d).strip() for d in details]
 
+        info_val = str(parsed.get("info") or fallback["info"]).strip().rstrip(".")
+
         return {
             "id": project_id,
             "title": str(parsed.get("title") or fallback["title"]).strip(),
-            "info": str(parsed.get("info") or fallback["info"]).strip(),
-            "description": str(parsed.get("description") or fallback["description"]).strip(),
+            "info": info_val,
+            "description": str(
+                parsed.get("description") or fallback["description"]
+            ).strip(),
             "details": details,
             "link": default_link,
             "image": placeholder_image,
@@ -212,7 +245,9 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         return fallback
 
 
-def find_matching_repo(item: dict, owned_starred_repos: list[dict], already_matched: set[str]) -> dict | None:
+def find_matching_repo(
+    item: dict, owned_starred_repos: list[dict], already_matched: set[str]
+) -> dict | None:
     item_link = normalize_url(item.get("link") or "")
     item_id = slugify_id(item.get("id") or "")
     item_title = slugify_id(item.get("title") or "")
@@ -228,7 +263,11 @@ def find_matching_repo(item: dict, owned_starred_repos: list[dict], already_matc
 
         if item_link and item_link in {s_url, s_homepage}:
             return repo
-        if item_id and (item_id == s_name or s_name.startswith(f"{item_id}-") or item_id.startswith(f"{s_name}-")):
+        if item_id and (
+            item_id == s_name
+            or s_name.startswith(f"{item_id}-")
+            or item_id.startswith(f"{s_name}-")
+        ):
             return repo
         if item_title and item_title == s_name:
             return repo
@@ -270,7 +309,10 @@ def main() -> None:
         if repo_match:
             s_full = (repo_match.get("full_name") or "").strip().lower()
             matched_full_names.add(s_full)
-            print(f"Refreshing starred repo: {repo_match.get('full_name')} -> id={item.get('id')} (visible: true)")
+            print(
+                f"Refreshing starred repo: {repo_match.get('full_name')} "
+                f"-> id={item.get('id')} (visible: true)"
+            )
             readme = fetch_readme(repo_match["full_name"])
             refreshed = build_entry_with_ai(repo_match, readme, existing_entry=item)
             updated_projects.append(refreshed)
@@ -278,7 +320,10 @@ def main() -> None:
         else:
             unstarred_item = dict(item)
             unstarred_item["visible"] = False
-            print(f"Not in your starred repos -> setting visible: false for id={item.get('id')}")
+            print(
+                f"Not in your starred owned repos -> "
+                f"setting visible: false for id={item.get('id')}"
+            )
             updated_projects.append(unstarred_item)
             hidden_count += 1
 
@@ -315,4 +360,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-    
