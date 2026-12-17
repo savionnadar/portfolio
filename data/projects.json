@@ -13,7 +13,7 @@
     "image": "visuals/umatter.png",
     "alt": "uMatter's Homepage",
     "year": "2024",
-    "visible": true
+    "visible": false
   },
   {
     "id": "biomimetic-patch-sim",
@@ -45,7 +45,7 @@
     "image": "visuals/scribe2.png",
     "alt": "Scribe notes and to-do app interface",
     "year": "2023",
-    "visible": true
+    "visible": false
   },
   {
     "id": "vocal",
@@ -60,6 +60,150 @@
     "link": "https://vocal.savionnadar.com/",
     "image": "visuals/vocal.png",
     "alt": "Placeholder image for Vocal voice-cloning interface",
+    "year": "2026",
+    "visible": false
+  },
+  {
+    "id": "portfolio",
+    "title": "portfolio",
+    "info": "A CSS project by savionnadar",
+    "description": "A project repository (savionnadar/portfolio) curated from starred GitHub work.",
+    "details": [
+      "portfolio is a project tracked from savionnadar/portfolio (CSS). Built to explore practical software and interactive ideas.",
+      "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
+      "Last updated in 2026; kept in sync automatically from GitHub stars."
+    ],
+    "link": "https://github.com/savionnadar/portfolio",
+    "image": "visuals/portfolio.png",
+    "alt": "portfolio project interface preview",
+    "year": "2026",
+    "visible": true
+  },
+  {
+    "id": "scribe-2",
+    "title": "scribe",
+    "info": "A distraction-free, minimal note-taking and task management web app featuring rich formatting, dark/light themes, keyboard shortcuts, and automatic local storage persistence.",
+    "description": "A distraction-free, minimal note-taking and task management web app featuring rich formatting, dark/light themes, keyboard shortcuts, and automatic local storage persistence.",
+    "details": [
+      "scribe is a project tracked from savionnadar/scribe (JavaScript). A distraction-free, minimal note-taking and task management web app featuring rich formatting, dark/light themes, keyboard shortcuts, and automatic local storage persistence.",
+      "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
+      "Last updated in 2026; kept in sync automatically from GitHub stars."
+    ],
+    "link": "https://github.com/savionnadar/scribe",
+    "image": "visuals/scribe-2.png",
+    "alt": "scribe project interface preview",
+    "year": "2026",
+    "visible": true
+  },
+  {
+    "id": "vocal-2",
+    "title": "vocal",
+    "info": "A JavaScript project by savionnadar",
+    "description": "A project repository (savionnadar/vocal) curated from starred GitHub work.",
+    "details": [
+      "vocal is a project tracked from savionnadar/vocal (JavaScript). Built to explore practical software and interactive ideas.",
+      "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
+      "Last updated in 2026; kept in sync automatically from GitHub stars."
+    ],
+    "link": "https://github.com/savionnadar/vocal",
+    "image": "visuals/vocal-2.png",
+    "alt": "vocal project interface preview",
+    "year": "2026",
+    "visible": true
+  },
+  {
+    "id": "chess-engine",
+    "title": "chess-engine",
+    "info": "Python chess application demonstrating recursive algorithms and game-tree evaluation through a playable Pygame GUI against a Minimax algorithm.",
+    "description": "Python chess application demonstrating recursive algorithms and game-tree evaluation through a playable Pygame GUI against a Minimax algorithm.",
+    "details": [
+      "chess-engine is a project tracked from savionnadar/chess-engine (Python). Python chess application demonstrating recursive algorithms and game-tree evaluation through a playable Pygame GUI against a Minimax algorithm.",
+      "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
+      "Last updated in 2026; kept in sync automatically from GitHub stars."
+    ],
+    "link": "https://github.com/savionnadar/chess-engine",
+    "image": "visuals/chess-engine.png",
+    "alt": "chess-engine project interface preview",
+    "year": "2026",
+    "visible": true
+  },
+  {
+    "id": "biomimetic-patch-sim-2",
+    "title": "biomimetic-patch-sim",
+    "info": "Interactive, to-scale simulation of a biomimetic drug patch: tree-frog-inspired pillars grip the skin without glue and drain sweat, and blue-ringed-octopus-inspired gel needles release the drug when warmed by body heat. Single HTML file, no dependencies.",
+    "description": "Interactive, to-scale simulation of a biomimetic drug patch: tree-frog-inspired pillars grip the skin without glue and drain sweat, and blue-ringed-octopus-inspired gel needles release the drug when warmed by body heat. Single HTML file, no dependencies.",
+    "details": [
+      "biomimetic-patch-sim is a project tracked from savionnadar/biomimetic-patch-sim (HTML). Interactive, to-scale simulation of a biomimetic drug patch: tree-frog-inspired pillars grip the skin without glue and drain sweat, and blue-ringed-octopus-inspired gel needles release the drug when warmed by body heat. Single HTML file, no dependencies.",
+      "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
+      "Last updated in 2026; kept in sync automatically from GitHub stars."
+    ],
+    "link": "https://github.com/savionnadar/biomimetic-patch-sim",
+    "image": "visuals/biomimetic-patch-sim-2.png",
+    "alt": "biomimetic-patch-sim project interface preview",
+    "year": "2026",
+    "visible": true
+  },
+  {
+    "id": "website",
+    "title": "website",
+    "info": "A safe space for students to reflect, connect, and grow...",
+    "description": "A safe space for students to reflect, connect, and grow...",
+    "details": [
+      "website is a project tracked from umatter-dbis/website (JavaScript). A safe space for students to reflect, connect, and grow...",
+      "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
+      "Last updated in 2026; kept in sync automatically from GitHub stars."
+    ],
+    "link": "https://github.com/umatter-dbis/website",
+    "image": "visuals/website.png",
+    "alt": "website project interface preview",
+    "year": "2026",
+    "visible": true
+  },
+  {
+    "id": "sefirah",
+    "title": "Sefirah",
+    "info": "Phone Link / KDE Connect alternative",
+    "description": "Phone Link / KDE Connect alternative",
+    "details": [
+      "Sefirah is a project tracked from shrimqy/Sefirah (C#). Phone Link / KDE Connect alternative",
+      "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
+      "Last updated in 2026; kept in sync automatically from GitHub stars."
+    ],
+    "link": "https://github.com/shrimqy/Sefirah",
+    "image": "visuals/sefirah.png",
+    "alt": "Sefirah project interface preview",
+    "year": "2026",
+    "visible": true
+  },
+  {
+    "id": "espanso",
+    "title": "espanso",
+    "info": "A Privacy-first, Cross-platform Text Expander written in Rust",
+    "description": "A Privacy-first, Cross-platform Text Expander written in Rust",
+    "details": [
+      "espanso is a project tracked from espanso/espanso (Rust). A Privacy-first, Cross-platform Text Expander written in Rust",
+      "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
+      "Last updated in 2026; kept in sync automatically from GitHub stars."
+    ],
+    "link": "https://github.com/espanso/espanso",
+    "image": "visuals/espanso.png",
+    "alt": "espanso project interface preview",
+    "year": "2026",
+    "visible": true
+  },
+  {
+    "id": "project-medical-pager-chat",
+    "title": "project_medical_pager_chat",
+    "info": "Medical Pager Chat App powered by GetStream",
+    "description": "Medical Pager Chat App powered by GetStream",
+    "details": [
+      "project_medical_pager_chat is a project tracked from adrianhajdin/project_medical_pager_chat (JavaScript). Medical Pager Chat App powered by GetStream",
+      "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
+      "Last updated in 2026; kept in sync automatically from GitHub stars."
+    ],
+    "link": "https://github.com/adrianhajdin/project_medical_pager_chat",
+    "image": "visuals/project-medical-pager-chat.png",
+    "alt": "project_medical_pager_chat project interface preview",
     "year": "2026",
     "visible": true
   }
