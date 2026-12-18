@@ -29,7 +29,7 @@
     "image": "visuals/biomimetic-patch-sim.png",
     "alt": "Biomimetic Patch Simulation Homepage",
     "year": "2024",
-    "visible": false
+    "visible": true
   },
   {
     "id": "scribe",
@@ -60,6 +60,22 @@
     "link": "https://vocal.savionnadar.com/",
     "image": "visuals/vocal.png",
     "alt": "Placeholder image for Vocal voice-cloning interface",
+    "year": "2026",
+    "visible": true
+  },
+  {
+    "id": "chess-engine",
+    "title": "chess-engine",
+    "info": "Python chess application demonstrating recursive algorithms and game-tree evaluation through",
+    "description": "Python chess application demonstrating recursive algorithms and game-tree evaluation through a playable Pygame GUI against a Minimax algorithm",
+    "details": [
+      "chess-engine is a project tracked from savionnadar/chess-engine (Python). Python chess application demonstrating recursive algorithms and game-tree evaluation through a playable Pygame GUI against a Minimax algorithm",
+      "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
+      "Last updated in 2026; kept in sync automatically from GitHub stars."
+    ],
+    "link": "https://github.com/savionnadar/chess-engine",
+    "image": "visuals/chess-engine.png",
+    "alt": "chess-engine project interface preview",
     "year": "2026",
     "visible": true
   }
