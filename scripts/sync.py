@@ -106,41 +106,69 @@ def fetch_readme(full_name: str) -> str:
         return ""
 
 
-def clean_one_sentence(text: str, fallback: str) -> str:
-    raw = (text or fallback).strip()
-    single_line = re.sub(r"\s+", " ", raw)
-    return single_line.rstrip(".").strip()
+def clean_single_line(text: str) -> str:
+    return re.sub(r"\s+", " ", (text or "").strip()).rstrip(".").strip()
 
 
-def make_fallback_info(repo_name: str, repo_desc: str, language: str) -> str:
-    if repo_desc.strip():
-        return clean_one_sentence(repo_desc, "")
+def compress_info_from_description(
+    description: str, repo_name: str, language: str
+) -> str:
+    desc_clean = clean_single_line(description)
+    if desc_clean:
+        first_clause = re.split(r"[.;:!?]\s+|\s+-\s+|\s+—\s+", desc_clean)[0].strip()
+        words = first_clause.split()
+        if 3 <= len(words) <= 12:
+            return first_clause
+        if len(words) > 12:
+            # Prefer a clause boundary if one exists before the end, otherwise keep a clean phrase.
+            short_words = words[:10]
+            return " ".join(short_words).rstrip(",")
     clean_title = re.sub(r"[-_]+", " ", repo_name).strip()
-    lang_label = language.strip() if language else "interactive"
-    return clean_one_sentence(
-        f"{clean_title} built as a {lang_label} project for practical workflows",
-        f"{clean_title} software project",
+    lang_label = language.strip() if language else "software"
+    return f"{clean_title} {lang_label} tool"
+
+
+def call_gemini_json(prompt: str) -> dict | None:
+    if not GEMINI_API_KEY:
+        return None
+    api_url = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
     )
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"responseMimeType": "application/json"},
+    }
+    resp = requests.post(api_url, json=payload, timeout=35)
+    resp.raise_for_status()
+    raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+    parsed = json.loads(raw_text)
+    return parsed if isinstance(parsed, dict) else None
 
 
 def build_new_entry(repo: dict, readme: str, project_id: str) -> dict:
     repo_name = repo.get("name") or "Project"
     full_name = repo.get("full_name") or repo_name
     repo_url = repo.get("html_url") or ""
-    repo_desc = repo.get("description") or ""
+    repo_desc = clean_single_line(repo.get("description") or "")
     language = repo.get("language") or ""
     year = extract_year(repo)
     placeholder_image = f"visuals/{project_id}.png"
 
+    fallback_description = (
+        repo_desc
+        if repo_desc
+        else f"A project repository ({full_name}) curated from starred GitHub work."
+    )
+    fallback_info = compress_info_from_description(
+        fallback_description, repo_name, language
+    )
+
     fallback = {
         "id": project_id,
         "title": repo_name,
-        "info": make_fallback_info(repo_name, repo_desc, language),
-        "description": (
-            repo_desc.strip()
-            if repo_desc.strip()
-            else f"A project repository ({full_name}) curated from starred GitHub work."
-        ),
+        "info": fallback_info,
+        "description": fallback_description,
         "details": [
             f"{repo_name} is a project tracked from {full_name} ({language or 'general'}). "
             + (
@@ -168,11 +196,10 @@ def build_new_entry(repo: dict, readme: str, project_id: str) -> dict:
         "and free of marketing clichés or hype.\n\n"
         "Follow these rules strictly:\n"
         "1. `title`: Clean display title for the project.\n"
-        "2. `info`: A one-line summary of approximately 10 words describing what this specific "
-        "project does—never a generic template like 'A Python project built by...'. "
-        "No trailing period.\n"
-        "3. `description`: A short paragraph (1-2 sentences) expanding on what the project is "
-        "and how it's used—distinct from `info` rather than repeating it.\n"
+        "2. `description`: A short paragraph (1-2 sentences) explaining what the project is "
+        "and how it is used.\n"
+        "3. `info`: A SHORTER summary of `description` for the website card—roughly 10 words, "
+        "never identical to `description`, never a copy-paste of `description`, and no trailing period.\n"
         "4. `details`: An array of EXACTLY 3 concise, substantive paragraphs covering: "
         "(a) what it is and why it matters, (b) key technical/design details, and (c) takeaways or how it's used.\n"
         f"5. `image`: Always set to `{placeholder_image}`.\n"
@@ -198,20 +225,10 @@ def build_new_entry(repo: dict, readme: str, project_id: str) -> dict:
         "}"
     )
 
-    api_url = (
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
-    )
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"responseMimeType": "application/json"},
-    }
-
     try:
-        resp = requests.post(api_url, json=payload, timeout=35)
-        resp.raise_for_status()
-        raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-        parsed = json.loads(raw_text)
+        parsed = call_gemini_json(prompt)
+        if not parsed:
+            return fallback
 
         details = parsed.get("details")
         if not isinstance(details, list) or len(details) != 3:
@@ -219,15 +236,32 @@ def build_new_entry(repo: dict, readme: str, project_id: str) -> dict:
         else:
             details = [str(d).strip() for d in details]
 
-        info_val = clean_one_sentence(str(parsed.get("info") or ""), fallback["info"])
+        description_val = clean_single_line(
+            str(parsed.get("description") or fallback["description"])
+        )
+        info_val = clean_single_line(str(parsed.get("info") or ""))
+
+        # Ensure `info` is genuinely a shorter summary of `description`, not a duplicate.
+        if not info_val or info_val.lower() == description_val.lower() or len(info_val) >= len(description_val):
+            shorten_prompt = (
+                "Compress this project description into a shorter, punchy ~10-word card summary "
+                "with no trailing period. Return ONLY JSON: {\"info\": \"string\"}\n\n"
+                f"Description: {description_val}"
+            )
+            shortened = call_gemini_json(shorten_prompt)
+            candidate = clean_single_line(str((shortened or {}).get("info") or ""))
+            if candidate and len(candidate) < len(description_val):
+                info_val = candidate
+            else:
+                info_val = compress_info_from_description(
+                    description_val, repo_name, language
+                )
 
         return {
             "id": project_id,
             "title": str(parsed.get("title") or fallback["title"]).strip(),
             "info": info_val,
-            "description": str(
-                parsed.get("description") or fallback["description"]
-            ).strip(),
+            "description": description_val,
             "details": details,
             "link": repo_url,
             "image": placeholder_image,
