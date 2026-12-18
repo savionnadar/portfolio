@@ -123,55 +123,35 @@ def make_fallback_info(repo_name: str, repo_desc: str, language: str) -> str:
     )
 
 
-def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) -> dict:
+def build_new_entry(repo: dict, readme: str, project_id: str) -> dict:
     repo_name = repo.get("name") or "Project"
     full_name = repo.get("full_name") or repo_name
     repo_url = repo.get("html_url") or ""
     repo_desc = repo.get("description") or ""
     language = repo.get("language") or ""
     year = extract_year(repo)
-
-    project_id = (
-        existing_entry.get("id")
-        if existing_entry and existing_entry.get("id")
-        else slugify_id(repo_name)
-    )
     placeholder_image = f"visuals/{project_id}.png"
-    default_link = (
-        existing_entry.get("link")
-        if existing_entry and existing_entry.get("link")
-        else repo_url
-    )
-
-    fallback_info = make_fallback_info(repo_name, repo_desc, language)
-    fallback_description = (
-        repo_desc.strip()
-        if repo_desc.strip()
-        else f"A project repository ({full_name}) curated from starred GitHub work."
-    )
 
     fallback = {
         "id": project_id,
-        "title": existing_entry.get("title") if existing_entry else repo_name,
-        "info": fallback_info,
-        "description": fallback_description,
-        "details": (
-            existing_entry.get("details")
-            if existing_entry
-            and isinstance(existing_entry.get("details"), list)
-            and len(existing_entry["details"]) == 3
-            else [
-                f"{repo_name} is a project tracked from {full_name} ({language or 'general'}). "
-                + (
-                    repo_desc
-                    if repo_desc
-                    else "Built to explore practical software and interactive ideas."
-                ),
-                "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
-                f"Last updated in {year}; kept in sync automatically from GitHub stars.",
-            ]
+        "title": repo_name,
+        "info": make_fallback_info(repo_name, repo_desc, language),
+        "description": (
+            repo_desc.strip()
+            if repo_desc.strip()
+            else f"A project repository ({full_name}) curated from starred GitHub work."
         ),
-        "link": default_link,
+        "details": [
+            f"{repo_name} is a project tracked from {full_name} ({language or 'general'}). "
+            + (
+                repo_desc
+                if repo_desc
+                else "Built to explore practical software and interactive ideas."
+            ),
+            "Structured around clear, focused functionality with straightforward setup and hands-on experimentation.",
+            f"Last updated in {year}; kept in sync automatically from GitHub stars.",
+        ],
+        "link": repo_url,
         "image": placeholder_image,
         "alt": f"{repo_name} project interface preview",
         "year": year,
@@ -179,11 +159,11 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
     }
 
     if not GEMINI_API_KEY:
-        print("Warning: GEMINI_API_KEY is not set; using fallback metadata.")
+        print("Warning: GEMINI_API_KEY is not set; using fallback metadata for new repo.")
         return fallback
 
     prompt = (
-        "You are updating a portfolio `projects.json` entry for a GitHub repository.\n"
+        "You are creating a new portfolio `projects.json` entry for a GitHub repository.\n"
         "Write in a grounded, human, thoughtful builder voice: clear, specific, empathetic to users, "
         "and free of marketing clichés or hype.\n\n"
         "Follow these rules strictly:\n"
@@ -249,7 +229,7 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
                 parsed.get("description") or fallback["description"]
             ).strip(),
             "details": details,
-            "link": default_link,
+            "link": repo_url,
             "image": placeholder_image,
             "alt": str(parsed.get("alt") or fallback["alt"]).strip(),
             "year": year,
@@ -311,57 +291,58 @@ def main() -> None:
 
     updated_projects: list[dict] = []
     matched_full_names: set[str] = set()
+    visible_count = 0
     hidden_count = 0
-    refreshed_count = 0
     added_count = 0
 
     for item in projects:
         if not isinstance(item, dict):
             continue
 
+        preserved = dict(item)
         repo_match = find_matching_repo(item, owned_starred_repos, matched_full_names)
 
         if repo_match:
             s_full = (repo_match.get("full_name") or "").strip().lower()
             matched_full_names.add(s_full)
+            preserved["visible"] = True
+            visible_count += 1
             print(
-                f"Refreshing starred repo: {repo_match.get('full_name')} "
-                f"-> id={item.get('id')} (visible: true)"
+                f"Preserved existing project (visible: true): "
+                f"id={preserved.get('id')} <- {repo_match.get('full_name')}"
             )
-            readme = fetch_readme(repo_match["full_name"])
-            refreshed = build_entry_with_ai(repo_match, readme, existing_entry=item)
-            updated_projects.append(refreshed)
-            refreshed_count += 1
         else:
-            unstarred_item = dict(item)
-            unstarred_item["visible"] = False
-            print(
-                f"Not in your starred owned repos -> "
-                f"setting visible: false for id={item.get('id')}"
-            )
-            updated_projects.append(unstarred_item)
+            preserved["visible"] = False
             hidden_count += 1
+            print(
+                f"Preserved existing project (visible: false): "
+                f"id={preserved.get('id')}"
+            )
+
+        updated_projects.append(preserved)
+
+    existing_ids = {p.get("id") for p in updated_projects}
 
     for s_full, repo in starred_lookup.items():
         if s_full in matched_full_names:
             continue
 
+        repo_name = repo.get("name") or "Project"
+        base_id = slugify_id(repo_name)
+        project_id = base_id
+        counter = 2
+        while project_id in existing_ids:
+            project_id = f"{base_id}-{counter}"
+            counter += 1
+        existing_ids.add(project_id)
+
         full_name = repo.get("full_name", "")
         print(
             f"Adding new starred repo owned by {GH_TARGET_USER}: "
-            f"{full_name} (visible: true)"
+            f"{full_name} -> id={project_id} (visible: true)"
         )
         readme = fetch_readme(full_name) if full_name else ""
-        new_entry = build_entry_with_ai(repo, readme, existing_entry=None)
-
-        existing_ids = {p.get("id") for p in updated_projects}
-        base_id = new_entry["id"]
-        counter = 2
-        while new_entry["id"] in existing_ids:
-            new_entry["id"] = f"{base_id}-{counter}"
-            new_entry["image"] = f"visuals/{new_entry['id']}.png"
-            counter += 1
-
+        new_entry = build_new_entry(repo, readme, project_id=project_id)
         updated_projects.append(new_entry)
         added_count += 1
 
@@ -371,8 +352,8 @@ def main() -> None:
         encoding="utf-8",
     )
     print(
-        f"Summary: {refreshed_count} refreshed, {added_count} added, "
-        f"{hidden_count} set to visible: false -> {JSON_PATH}."
+        f"Summary: {visible_count} preserved visible, {hidden_count} preserved hidden, "
+        f"{added_count} added -> {JSON_PATH}."
     )
 
 
