@@ -112,6 +112,17 @@ def clean_one_sentence(text: str, fallback: str) -> str:
     return single_line.rstrip(".").strip()
 
 
+def make_fallback_info(repo_name: str, repo_desc: str, language: str) -> str:
+    if repo_desc.strip():
+        return clean_one_sentence(repo_desc, "")
+    clean_title = re.sub(r"[-_]+", " ", repo_name).strip()
+    lang_label = language.strip() if language else "interactive"
+    return clean_one_sentence(
+        f"{clean_title} built as a {lang_label} project for practical workflows",
+        f"{clean_title} software project",
+    )
+
+
 def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) -> dict:
     repo_name = repo.get("name") or "Project"
     full_name = repo.get("full_name") or repo_name
@@ -132,13 +143,10 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         else repo_url
     )
 
-    fallback_info = clean_one_sentence(
-        "",
-        f"A {language or 'software'} project built and maintained by {GH_TARGET_USER}",
-    )
+    fallback_info = make_fallback_info(repo_name, repo_desc, language)
     fallback_description = (
-        repo_desc
-        if repo_desc
+        repo_desc.strip()
+        if repo_desc.strip()
         else f"A project repository ({full_name}) curated from starred GitHub work."
     )
 
@@ -171,6 +179,7 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
     }
 
     if not GEMINI_API_KEY:
+        print("Warning: GEMINI_API_KEY is not set; using fallback metadata.")
         return fallback
 
     prompt = (
@@ -179,8 +188,9 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         "and free of marketing clichés or hype.\n\n"
         "Follow these rules strictly:\n"
         "1. `title`: Clean display title for the project.\n"
-        "2. `info`: A natural summary line for the website card of approximately 10 words "
-        "(around 8-12 words, no trailing period, complete and readable without chopping).\n"
+        "2. `info`: A one-line summary of approximately 10 words describing what this specific "
+        "project does—never a generic template like 'A Python project built by...'. "
+        "No trailing period.\n"
         "3. `description`: A short paragraph (1-2 sentences) expanding on what the project is "
         "and how it's used—distinct from `info` rather than repeating it.\n"
         "4. `details`: An array of EXACTLY 3 concise, substantive paragraphs covering: "
