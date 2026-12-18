@@ -77,6 +77,6 @@
     "image": "visuals/chess-engine.png",
     "alt": "Preview of Chess Engine",
     "year": "2026",
-    "visible": true
+    "visible": false
   }
 ]
