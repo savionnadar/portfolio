@@ -29,7 +29,7 @@
     "image": "visuals/biomimetic-patch-sim.png",
     "alt": "Biomimetic Patch Simulation Homepage",
     "year": "2024",
-    "visible": false
+    "visible": true
   },
   {
     "id": "scribe",
@@ -60,6 +60,22 @@
     "link": "https://vocal.savionnadar.com/",
     "image": "visuals/vocal.png",
     "alt": "Placeholder image for Vocal voice-cloning interface",
+    "year": "2026",
+    "visible": true
+  },
+  {
+    "id": "chess-engine",
+    "title": "Chess Engine",
+    "info": "Python chess application demonstrating recursive algorithms and game-tree evaluation through a playable Pygame GUI against a Minimax algorithm",
+    "description": "Python chess application demonstrating recursive algorithms and game-tree evaluation through a playable Pygame GUI against a Minimax algorithm.",
+    "details": [
+      "Chess Engine is a repository written in Python that I keep on GitHub. Python chess application demonstrating recursive algorithms and game-tree evaluation through a playable Pygame GUI against a Minimax algorithm.",
+      "The code lives in the repository itself, so the source and commit history are the best reference for how it is structured and how it has changed.",
+      "See the repository for setup steps and usage. Notes and write-ups can be added here later as the project evolves."
+    ],
+    "link": "https://github.com/savionnadar/chess-engine",
+    "image": "visuals/chess-engine.png",
+    "alt": "Preview of Chess Engine",
     "year": "2026",
     "visible": true
   }
