@@ -115,17 +115,14 @@ def compress_info_from_description(
 ) -> str:
     desc_clean = clean_single_line(description)
     if desc_clean:
-        first_clause = re.split(r"[.;:!?]\s+|\s+-\s+|\s+—\s+", desc_clean)[0].strip()
-        words = first_clause.split()
-        if 3 <= len(words) <= 12:
-            return first_clause
-        if len(words) > 12:
-            # Prefer a clause boundary if one exists before the end, otherwise keep a clean phrase.
-            short_words = words[:10]
-            return " ".join(short_words).rstrip(",")
+        # Take the first complete sentence/clause without ever slicing mid-sentence.
+        first_sentence = re.split(r"(?<=[.!?])\s+|\s+-\s+|\s+—\s+", desc_clean)[0].strip()
+        first_sentence = first_sentence.rstrip(".!?,;:")
+        if first_sentence:
+            return first_sentence
     clean_title = re.sub(r"[-_]+", " ", repo_name).strip()
     lang_label = language.strip() if language else "software"
-    return f"{clean_title} {lang_label} tool"
+    return f"{clean_title} is a {lang_label} project built for everyday use"
 
 
 def call_gemini_json(prompt: str) -> dict | None:
@@ -198,8 +195,9 @@ def build_new_entry(repo: dict, readme: str, project_id: str) -> dict:
         "1. `title`: Clean display title for the project.\n"
         "2. `description`: A short paragraph (1-2 sentences) explaining what the project is "
         "and how it is used.\n"
-        "3. `info`: A SHORTER summary of `description` for the website card—roughly 10 words, "
-        "never identical to `description`, never a copy-paste of `description`, and no trailing period.\n"
+        "3. `info`: A COMPLETE, grammatically sound ~10-word statement describing what the project is "
+        "for the website card. It must be shorter than `description`, never identical to `description`, "
+        "never truncated mid-sentence, and have no trailing period.\n"
         "4. `details`: An array of EXACTLY 3 concise, substantive paragraphs covering: "
         "(a) what it is and why it matters, (b) key technical/design details, and (c) takeaways or how it's used.\n"
         f"5. `image`: Always set to `{placeholder_image}`.\n"
@@ -241,11 +239,17 @@ def build_new_entry(repo: dict, readme: str, project_id: str) -> dict:
         )
         info_val = clean_single_line(str(parsed.get("info") or ""))
 
-        # Ensure `info` is genuinely a shorter summary of `description`, not a duplicate.
-        if not info_val or info_val.lower() == description_val.lower() or len(info_val) >= len(description_val):
+        # Re-ask Gemini once if `info` is empty, identical to `description`, or longer than it.
+        if (
+            not info_val
+            or info_val.lower() == description_val.lower()
+            or len(info_val) >= len(description_val)
+        ):
             shorten_prompt = (
-                "Compress this project description into a shorter, punchy ~10-word card summary "
-                "with no trailing period. Return ONLY JSON: {\"info\": \"string\"}\n\n"
+                "Rewrite this project description as ONE complete, natural statement of "
+                "approximately 10 words stating what the project is. "
+                "It must be a full grammatical thought (no cut-off sentences) and have no trailing period. "
+                'Return ONLY JSON: {"info": "string"}\n\n'
                 f"Description: {description_val}"
             )
             shortened = call_gemini_json(shorten_prompt)
