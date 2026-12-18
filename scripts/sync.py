@@ -134,7 +134,7 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
 
     fallback_info = clean_one_sentence(
         "",
-        f"{language or 'Software'} project by {GH_TARGET_USER}",
+        f"A {language or 'software'} project built and maintained by {GH_TARGET_USER}",
     )
     fallback_description = (
         repo_desc
@@ -179,8 +179,8 @@ def build_entry_with_ai(repo: dict, readme: str, existing_entry: dict | None) ->
         "and free of marketing clichés or hype.\n\n"
         "Follow these rules strictly:\n"
         "1. `title`: Clean display title for the project.\n"
-        "2. `info`: A short, natural summary for the website card of approximately 5 words "
-        "(around 4-6 words, no trailing period, complete and readable without chopping).\n"
+        "2. `info`: A natural summary line for the website card of approximately 10 words "
+        "(around 8-12 words, no trailing period, complete and readable without chopping).\n"
         "3. `description`: A short paragraph (1-2 sentences) expanding on what the project is "
         "and how it's used—distinct from `info` rather than repeating it.\n"
         "4. `details`: An array of EXACTLY 3 concise, substantive paragraphs covering: "
