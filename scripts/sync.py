@@ -1,3 +1,17 @@
+#!/usr/bin/env python3
+"""Sync GitHub starred repos owned by savionnadar into a JSON portfolio file.
+
+- Existing entries are never rewritten; only their `visible` flag is toggled.
+- Only starred repos owned by GH_TARGET_USER can match or be added.
+- If the API returns 0 owned repos while the JSON already has entries, abort
+  without writing so existing data is never wiped by a bad fetch.
+
+Env:
+  GITHUB_TOKEN    optional, bearer token for higher rate limits
+  JSON_PATH       defaults to data/projects.json
+  GEMINI_API_KEY  optional, falls back to deterministic metadata
+"""
+
 import base64
 import json
 import os
@@ -188,15 +202,20 @@ def fallback_metadata(repo: dict) -> dict:
     description = (repo.get("description") or "").strip()
     language = (repo.get("language") or "").strip()
 
+    topics = ", ".join((repo.get("topics") or [])[:4])
     if description:
+        # info is the bare one-liner; description expands on it so the two differ.
         info = collapse_info(description)
-        desc = description if description.endswith((".", "!", "?")) else description + "."
+        first = info + "."
+        extra = f" It is written in {language}" if language else " It is hosted on GitHub"
+        extra += f" and covers {topics}." if topics else ", with the full source and history in the repository."
+        desc = first + extra
     elif language:
         info = f"{title}, a {language} project"
-        desc = f"{title} is a {language} project hosted on GitHub."
+        desc = f"{title} is a {language} project hosted on GitHub, with its source and history in the repository."
     else:
         info = f"{title}, a project hosted on GitHub"
-        desc = f"{title} is a project hosted on GitHub."
+        desc = f"{title} is a project hosted on GitHub, with its source and history in the repository."
 
     lang_phrase = f" written in {language}" if language else ""
     details = [
@@ -235,7 +254,8 @@ def gemini_metadata(repo: dict, readme: str) -> dict | None:
         '- "title": clean display title\n'
         '- "info": card one-liner of about 10 words, specific to what the project does, '
         "single line, no trailing period\n"
-        '- "description": 1-2 sentences expanding on the project, distinct from info\n'
+        '- "description": 1-2 sentences (about 25-40 words) expanding on the project with '
+        "extra detail beyond info; it must be clearly longer than info and not repeat it\n"
         '- "details": array of exactly 3 concise, substantive paragraphs '
         "(purpose/context, technical/design details, usage/takeaways)\n"
         '- "alt": short, natural alt text for a preview image of the project'
@@ -267,10 +287,15 @@ def gemini_metadata(repo: dict, readme: str) -> dict | None:
             return val.strip() if isinstance(val, str) and val.strip() else fb[key]
 
         info = collapse_info(data.get("info") if isinstance(data.get("info"), str) else "")
+        description = text_or("description")
+        # info must be clearly shorter than description; otherwise use the fallback pair.
+        if not info or len(info) >= len(description) * 0.8:
+            print(f"Warning: Gemini info not shorter than description for {repo.get('full_name')}; using fallback info/description.")
+            info, description = fb["info"], fb["description"]
         return {
             "title": text_or("title"),
-            "info": info or fb["info"],
-            "description": text_or("description"),
+            "info": info,
+            "description": description,
             "details": [d.strip() for d in details],
             "alt": text_or("alt"),
         }
