@@ -258,7 +258,6 @@ function buildProjectRow(entry, index) {
         el("span", { className: "project-row__name", text: entry.title }),
         entry.info ? el("span", { className: "project-row__info", text: entry.info }) : null,
       ]),
-      el("span", { className: "project-row__cta", text: "view →", attrs: { "aria-hidden": "true" } }),
     ]),
   ]);
 }
