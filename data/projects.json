@@ -29,7 +29,7 @@
     "image": "visuals/biomimetic-patch-sim.png",
     "alt": "Biomimetic Patch Simulation Homepage",
     "year": "2024",
-    "visible": true
+    "visible": false
   },
   {
     "id": "scribe",
